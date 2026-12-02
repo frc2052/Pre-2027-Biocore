@@ -16,6 +16,7 @@ import first.robot.mechanisms.drive.DrivetrainMechanism;
 import first.robot.utils.FieldConstants;
 import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.wpilib.driverstation.DriverStationDisplay;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.fields.Fields;
@@ -38,6 +39,10 @@ public class Robot extends LoggedOpModeRobot {
    */
   public Robot() {
     super(Constants.MAIN_LOOP_PERIOD.in(Seconds));
+
+    Logger.addDataReceiver(new NT4Publisher());
+    Logger.start();
+
     currentOpMode = super.getOpMode();
     Fields loadingConstants = FieldConstants.FIELD;
     DriverStationDisplay.addKeyedLine(
