@@ -98,7 +98,8 @@ public class VisionMechanism extends QuestNavMechanism {
 
     if (!isRightObjDetect) {
       Logger.recordOutput(
-          "Mechanisms/" + name + "/Right Limelight/MT 1 Pose", lastRightMeasurement.getFirst().pose);
+          "Mechanisms/" + name + "/Right Limelight/MT 1 Pose",
+          lastRightMeasurement.getFirst().pose);
       Logger.recordOutput(
           "Mechanisms/" + name + "/Right Limelight/MT 1 StdDev",
           lastRightMeasurement.getFirst().poseStdDev);

@@ -27,6 +27,7 @@ public class DelayedBoolean {
 
   /**
    * Updates the latch with a new value and returns the current state of the latch.
+   *
    * @param timestamp The current timestamp in seconds.
    * @param value The new boolean value to update the latch with.
    * @return The current state of the latch after the update.

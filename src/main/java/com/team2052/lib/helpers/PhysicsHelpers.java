@@ -218,28 +218,46 @@ public class PhysicsHelpers {
 
   // Linear Kinematics
 
-  public static Distance getDisplacement(LinearAcceleration constantAcceleration, LinearVelocity initialVelocity, Time deltaT) {
-    return constantAcceleration.times(deltaT.times(0.5)).times(deltaT).plus(initialVelocity.times(deltaT));
+  public static Distance getDisplacement(
+      LinearAcceleration constantAcceleration, LinearVelocity initialVelocity, Time deltaT) {
+    return constantAcceleration
+        .times(deltaT.times(0.5))
+        .times(deltaT)
+        .plus(initialVelocity.times(deltaT));
   }
 
-  public static Distance getDistance(LinearAcceleration constantAcceleration, LinearVelocity initialVelocity, Distance initialPosition, Time deltaT) {
+  public static Distance getDistance(
+      LinearAcceleration constantAcceleration,
+      LinearVelocity initialVelocity,
+      Distance initialPosition,
+      Time deltaT) {
     return getDisplacement(constantAcceleration, initialVelocity, deltaT).plus(initialPosition);
   }
 
-  public static LinearVelocity getFinalVelocity(LinearAcceleration constantAcceleration, LinearVelocity initialVelocity, Time deltaT) {
+  public static LinearVelocity getFinalVelocity(
+      LinearAcceleration constantAcceleration, LinearVelocity initialVelocity, Time deltaT) {
     return getFinalVelocity(constantAcceleration, deltaT).plus(initialVelocity);
   }
 
-  public static LinearVelocity getFinalVelocity(LinearAcceleration constantAcceleration, Time deltaT) {
+  public static LinearVelocity getFinalVelocity(
+      LinearAcceleration constantAcceleration, Time deltaT) {
     return constantAcceleration.times(deltaT);
   }
 
-  public static LinearVelocity getFinalVelocity(LinearAcceleration constantAcceleration, Distance displacement) {
-    return MetersPerSecond.of(Math.sqrt(2 * constantAcceleration.in(MetersPerSecondPerSecond) * displacement.in(Meters)));
+  public static LinearVelocity getFinalVelocity(
+      LinearAcceleration constantAcceleration, Distance displacement) {
+    return MetersPerSecond.of(
+        Math.sqrt(2 * constantAcceleration.in(MetersPerSecondPerSecond) * displacement.in(Meters)));
   }
 
-  public static LinearVelocity getFinalVelocity(LinearAcceleration constantAcceleration, Distance displacement, LinearVelocity initialVelocity) {
-    return MetersPerSecond.of(Math.sqrt(2 * constantAcceleration.in(MetersPerSecondPerSecond) * displacement.in(Meters) + Math.pow(initialVelocity.in(MetersPerSecond), 2)));
+  public static LinearVelocity getFinalVelocity(
+      LinearAcceleration constantAcceleration,
+      Distance displacement,
+      LinearVelocity initialVelocity) {
+    return MetersPerSecond.of(
+        Math.sqrt(
+            2 * constantAcceleration.in(MetersPerSecondPerSecond) * displacement.in(Meters)
+                + Math.pow(initialVelocity.in(MetersPerSecond), 2)));
   }
 
   // Calculus

@@ -160,7 +160,7 @@ public abstract interface Region {
 
   /**
    * Creates a region from a function that checks if a point is inside the region.
-   * 
+   *
    * @param function The function that checks if a point is inside the region.
    * @return The region created from the function.
    */
