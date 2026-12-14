@@ -69,7 +69,7 @@ public abstract class ServoMechanismWithHoming extends ServoMechanism {
           && currentHomingDelay.update(
               Timer.getMonotonicTimestamp(),
               leader.getTorqueCurrent().getValue().abs(Amps)
-                  >=homingConfig.currentHomingThreshold.in(Amps))) {
+                  >= homingConfig.currentHomingThreshold.in(Amps))) {
         resetMotorEncoderTo(homingConfig.encoderHomedPosition);
 
         isHoming = false;

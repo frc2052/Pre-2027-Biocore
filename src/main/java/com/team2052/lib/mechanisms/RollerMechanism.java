@@ -58,7 +58,7 @@ public abstract class RollerMechanism extends PeriodicMechanism {
   public RollerMechanism(RollerMechanismConfig rollerConfig) {
     super(rollerConfig.name);
     this.rollerConfig = rollerConfig;
-    
+
     leader =
         new TalonFX(
             rollerConfig.leaderTalonFXConstants.id, rollerConfig.leaderTalonFXConstants.bus);
