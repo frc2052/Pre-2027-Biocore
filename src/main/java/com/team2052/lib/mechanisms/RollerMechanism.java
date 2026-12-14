@@ -37,82 +37,87 @@ import org.wpilib.units.measure.Voltage;
 public abstract class RollerMechanism extends PeriodicMechanism {
   protected final TalonFX leader;
   protected final TalonFX[] followers;
-  protected RollerMechanismConfig constants;
+  protected final RollerMechanismConfig rollerConfig;
+
   protected final VelocityTorqueCurrentFOC velocityControl =
       new VelocityTorqueCurrentFOC(0).withSlot(0);
   protected final MotionMagicVelocityTorqueCurrentFOC motionMagicControl =
       new MotionMagicVelocityTorqueCurrentFOC(0).withSlot(1);
   protected final CoastOut coastControl = new CoastOut();
   protected final VoltageOut voltageControl = new VoltageOut(0);
-  protected TalonFXConfiguration leaderConfig;
-  protected TalonFXConfiguration[] followerConfigs;
+
+  protected final TalonFXConfiguration leaderConfig;
+  protected final TalonFXConfiguration[] followerConfigs;
+
   protected AngularVelocity goalVelocity = RotationsPerSecond.of(0);
 
   private final StatusSignal<AngularVelocity> velocitySignal;
   private final StatusSignal<Current> torqueCurrentSignal;
   private final BaseStatusSignal[] signals;
 
-  public RollerMechanism(RollerMechanismConfig constants) {
-    super(constants.name);
-    this.constants = constants;
-
-    leader = new TalonFX(constants.leaderTalonFXConstants.id, constants.leaderTalonFXConstants.bus);
+  public RollerMechanism(RollerMechanismConfig rollerConfig) {
+    super(rollerConfig.name);
+    this.rollerConfig = rollerConfig;
+    
+    leader =
+        new TalonFX(
+            rollerConfig.leaderTalonFXConstants.id, rollerConfig.leaderTalonFXConstants.bus);
 
     leaderConfig = new TalonFXConfiguration();
 
-    leaderConfig.Feedback.SensorToMechanismRatio = constants.sensorToMechanismRatio;
+    leaderConfig.Feedback.SensorToMechanismRatio = rollerConfig.sensorToMechanismRatio;
 
-    leaderConfig.Slot0.kP = constants.slot0kP;
-    leaderConfig.Slot0.kI = constants.slot0kI;
-    leaderConfig.Slot0.kD = constants.slot0kD;
-    leaderConfig.Slot0.kV = constants.slot0kV;
-    leaderConfig.Slot0.kA = constants.slot0kA;
-    leaderConfig.Slot0.kS = constants.slot0kS;
+    leaderConfig.Slot0.kP = rollerConfig.slot0kP;
+    leaderConfig.Slot0.kI = rollerConfig.slot0kI;
+    leaderConfig.Slot0.kD = rollerConfig.slot0kD;
+    leaderConfig.Slot0.kV = rollerConfig.slot0kV;
+    leaderConfig.Slot0.kA = rollerConfig.slot0kA;
+    leaderConfig.Slot0.kS = rollerConfig.slot0kS;
 
-    leaderConfig.Slot1.kP = constants.slot1kP;
-    leaderConfig.Slot1.kI = constants.slot1kI;
-    leaderConfig.Slot1.kD = constants.slot1kD;
-    leaderConfig.Slot1.kV = constants.slot1kV;
-    leaderConfig.Slot1.kA = constants.slot1kA;
-    leaderConfig.Slot1.kS = constants.slot1kS;
+    leaderConfig.Slot1.kP = rollerConfig.slot1kP;
+    leaderConfig.Slot1.kI = rollerConfig.slot1kI;
+    leaderConfig.Slot1.kD = rollerConfig.slot1kD;
+    leaderConfig.Slot1.kV = rollerConfig.slot1kV;
+    leaderConfig.Slot1.kA = rollerConfig.slot1kA;
+    leaderConfig.Slot1.kS = rollerConfig.slot1kS;
 
-    leaderConfig.MotionMagic.MotionMagicAcceleration = constants.motionMagicAcceleration;
-    leaderConfig.MotionMagic.MotionMagicJerk = constants.motionMagicJerk;
+    leaderConfig.MotionMagic.MotionMagicAcceleration = rollerConfig.motionMagicAcceleration;
+    leaderConfig.MotionMagic.MotionMagicJerk = rollerConfig.motionMagicJerk;
 
-    motionMagicControl.FeedForward = constants.motionMagicFeedForward;
+    motionMagicControl.FeedForward = rollerConfig.motionMagicFeedForward;
 
     leaderConfig.MotorOutput.Inverted =
-        (constants.counterClockwisePositive
+        (rollerConfig.counterClockwisePositive
             ? InvertedValue.CounterClockwise_Positive
             : InvertedValue.Clockwise_Positive);
-    leaderConfig.MotorOutput.NeutralMode = constants.neutralMode;
+    leaderConfig.MotorOutput.NeutralMode = rollerConfig.neutralMode;
 
-    leaderConfig.CurrentLimits.SupplyCurrentLimit = constants.supplyCurrentLimit.in(Amps);
-    leaderConfig.CurrentLimits.SupplyCurrentLimitEnable = constants.enableSupplyCurrentLimit;
-    leaderConfig.CurrentLimits.StatorCurrentLimit = constants.statorCurrentLimit.in(Amps);
-    leaderConfig.CurrentLimits.StatorCurrentLimitEnable = constants.enableStatorCurrentLimit;
+    leaderConfig.CurrentLimits.SupplyCurrentLimit = rollerConfig.supplyCurrentLimit.in(Amps);
+    leaderConfig.CurrentLimits.SupplyCurrentLimitEnable = rollerConfig.enableSupplyCurrentLimit;
+    leaderConfig.CurrentLimits.StatorCurrentLimit = rollerConfig.statorCurrentLimit.in(Amps);
+    leaderConfig.CurrentLimits.StatorCurrentLimitEnable = rollerConfig.enableStatorCurrentLimit;
 
-    leaderConfig.OpenLoopRamps.DutyCycleOpenLoopRampPeriod = constants.rampRate;
-    leaderConfig.OpenLoopRamps.VoltageOpenLoopRampPeriod = constants.rampRate;
-    leaderConfig.OpenLoopRamps.TorqueOpenLoopRampPeriod = constants.rampRate;
+    leaderConfig.OpenLoopRamps.DutyCycleOpenLoopRampPeriod = rollerConfig.rampRate;
+    leaderConfig.OpenLoopRamps.VoltageOpenLoopRampPeriod = rollerConfig.rampRate;
+    leaderConfig.OpenLoopRamps.TorqueOpenLoopRampPeriod = rollerConfig.rampRate;
 
-    leaderConfig.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = constants.rampRate;
-    leaderConfig.ClosedLoopRamps.VoltageClosedLoopRampPeriod = constants.rampRate;
-    leaderConfig.ClosedLoopRamps.TorqueClosedLoopRampPeriod = constants.rampRate;
+    leaderConfig.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = rollerConfig.rampRate;
+    leaderConfig.ClosedLoopRamps.VoltageClosedLoopRampPeriod = rollerConfig.rampRate;
+    leaderConfig.ClosedLoopRamps.TorqueClosedLoopRampPeriod = rollerConfig.rampRate;
 
-    followers = new TalonFX[constants.followerTalonFXConstants.length];
-    followerConfigs = new TalonFXConfiguration[constants.followerTalonFXConstants.length];
+    followers = new TalonFX[rollerConfig.followerTalonFXConstants.length];
+    followerConfigs = new TalonFXConfiguration[rollerConfig.followerTalonFXConstants.length];
 
     for (int i = 0; i < followers.length; i++) {
-      int lID = constants.leaderTalonFXConstants.id; // Leader ID
-      int fID = constants.followerTalonFXConstants[i].id; // Follower ID
-      CANBus fBus = constants.followerTalonFXConstants[i].bus; // Follower CAN bus
+      int lID = rollerConfig.leaderTalonFXConstants.id; // Leader ID
+      int fID = rollerConfig.followerTalonFXConstants[i].id; // Follower ID
+      CANBus fBus = rollerConfig.followerTalonFXConstants[i].bus; // Follower CAN bus
       MotorAlignmentValue fAligned =
-          constants
+          rollerConfig
               .followerTalonFXConstants[i]
               .alignmentValue; // If the motors rotate in the same direction or not
 
-      if (!fBus.equals(constants.leaderTalonFXConstants.bus)) {
+      if (!fBus.equals(rollerConfig.leaderTalonFXConstants.bus)) {
         throw new RuntimeException("Leader and Follower TalonFXs must be on the same CAN bus.");
       }
 
@@ -120,20 +125,20 @@ public abstract class RollerMechanism extends PeriodicMechanism {
       TalonFX followerMotor = new TalonFX(fID, fBus);
       followerMotor.clearStickyFaults();
       followerMotor.setControl(
-          new Follower(lID, fAligned).withUpdateFreqHz(constants.followerRateHz));
+          new Follower(lID, fAligned).withUpdateFreqHz(rollerConfig.followerRateHz));
 
       followers[i] = followerMotor;
       TalonFXConfiguration followerConfig = new TalonFXConfiguration();
       followerMotor.getConfigurator().refresh(followerConfig);
-      followerConfig.MotorOutput.NeutralMode = constants.neutralMode;
+      followerConfig.MotorOutput.NeutralMode = rollerConfig.neutralMode;
       followerConfig.MotorOutput.Inverted =
-          (constants.counterClockwisePositive
+          (rollerConfig.counterClockwisePositive
               ? InvertedValue.CounterClockwise_Positive
               : InvertedValue.Clockwise_Positive);
-      followerConfig.CurrentLimits.SupplyCurrentLimit = constants.supplyCurrentLimit.in(Amps);
-      followerConfig.CurrentLimits.SupplyCurrentLimitEnable = constants.enableSupplyCurrentLimit;
-      followerConfig.CurrentLimits.StatorCurrentLimit = constants.statorCurrentLimit.in(Amps);
-      followerConfig.CurrentLimits.StatorCurrentLimitEnable = constants.enableStatorCurrentLimit;
+      followerConfig.CurrentLimits.SupplyCurrentLimit = rollerConfig.supplyCurrentLimit.in(Amps);
+      followerConfig.CurrentLimits.SupplyCurrentLimitEnable = rollerConfig.enableSupplyCurrentLimit;
+      followerConfig.CurrentLimits.StatorCurrentLimit = rollerConfig.statorCurrentLimit.in(Amps);
+      followerConfig.CurrentLimits.StatorCurrentLimitEnable = rollerConfig.enableStatorCurrentLimit;
       followerMotor.getConfigurator().apply(followerConfig);
       followerConfigs[i] = followerConfig;
       followerMotor.optimizeBusUtilization();
@@ -171,17 +176,17 @@ public abstract class RollerMechanism extends PeriodicMechanism {
    */
   public void setGoalVelocityTorque(AngularVelocity goalVelocity) {
     this.goalVelocity = goalVelocity;
-    if (constants.maxAngularVelocity.in(RotationsPerSecond) != 0) {
+    if (rollerConfig.maxAngularVelocity.in(RotationsPerSecond) != 0) {
       this.goalVelocity =
           RotationsPerSecond.of(
               MathHelpers.clamp(
                   goalVelocity.in(RotationsPerSecond),
-                  constants.maxAngularVelocity.unaryMinus().in(RotationsPerSecond),
-                  constants.maxAngularVelocity.in(RotationsPerSecond)));
+                  rollerConfig.maxAngularVelocity.unaryMinus().in(RotationsPerSecond),
+                  rollerConfig.maxAngularVelocity.in(RotationsPerSecond)));
     }
     leader.setControl(velocityControl.withVelocity(this.goalVelocity));
     // Logger.recordOutput(
-    // constants.name + "/Goal Velocity RPS", this.goalVelocity.in(RotationsPerSecond));
+    // rollerConfig.name + "/Goal Velocity RPS", this.goalVelocity.in(RotationsPerSecond));
   }
 
   /**
@@ -193,13 +198,13 @@ public abstract class RollerMechanism extends PeriodicMechanism {
    */
   public void setGoalVelocityMotionMagic(AngularVelocity goalVelocity) {
     this.goalVelocity = goalVelocity;
-    if (constants.maxAngularVelocity.in(RotationsPerSecond) != 0) {
+    if (rollerConfig.maxAngularVelocity.in(RotationsPerSecond) != 0) {
       this.goalVelocity =
           RotationsPerSecond.of(
               MathHelpers.clamp(
                   goalVelocity.in(RotationsPerSecond),
-                  constants.maxAngularVelocity.unaryMinus().in(RotationsPerSecond),
-                  constants.maxAngularVelocity.in(RotationsPerSecond)));
+                  rollerConfig.maxAngularVelocity.unaryMinus().in(RotationsPerSecond),
+                  rollerConfig.maxAngularVelocity.in(RotationsPerSecond)));
     }
     leader.setControl(motionMagicControl.withVelocity(goalVelocity));
   }
@@ -211,7 +216,7 @@ public abstract class RollerMechanism extends PeriodicMechanism {
    * @param pct The desired motor output percentage, between -1 and 1
    */
   public void setMotorPct(double pct) {
-    setGoalVelocityTorque(constants.maxAngularVelocity.times(pct));
+    setGoalVelocityTorque(rollerConfig.maxAngularVelocity.times(pct));
   }
 
   /**
@@ -263,7 +268,7 @@ public abstract class RollerMechanism extends PeriodicMechanism {
    * @return true if the current velocity is within the margin of the goal velocity, false otherwise
    */
   public boolean isAtGoalVelocity(double pctMargin) {
-    return isAtGoalVelocity(constants.maxAngularVelocity.times(pctMargin));
+    return isAtGoalVelocity(rollerConfig.maxAngularVelocity.times(pctMargin));
   }
 
   /**
@@ -294,8 +299,8 @@ public abstract class RollerMechanism extends PeriodicMechanism {
    */
   public boolean isAtVelocity(double pctGoalVelocity, double pctMargin) {
     return isAtVelocity(
-        constants.maxAngularVelocity.times(pctGoalVelocity),
-        constants.maxAngularVelocity.times(pctMargin));
+        rollerConfig.maxAngularVelocity.times(pctGoalVelocity),
+        rollerConfig.maxAngularVelocity.times(pctMargin));
   }
 
   /**

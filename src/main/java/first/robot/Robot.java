@@ -30,7 +30,7 @@ import org.wpilib.system.Timer;
  * project.
  */
 public class Robot extends LoggedOpModeRobot {
-  private final RobotContainer robotContainer = RobotContainer.getInstance();
+  public final RobotContainer robotContainer = RobotContainer.getInstance();
   private String currentOpMode;
 
   /**

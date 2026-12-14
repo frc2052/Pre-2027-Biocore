@@ -7,13 +7,18 @@
 
 package first.robot;
 
+import com.ctre.phoenix6.Utils;
 import com.team2052.lib.input.JoinedCommandJoystick;
 import com.team2052.lib.input.T16000MJoystick;
+import com.team2052.lib.vision.limelight.LimelightHelpers;
+import first.robot.mechanisms.vision.VisionMechanism;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.driverstation.internal.DriverStationBackend;
 
 public class RobotContainer {
   private static RobotContainer INSTANCE;
+
+  private final VisionMechanism vision = VisionMechanism.getInstance();
 
   public final T16000MJoystick translationJoystick = new T16000MJoystick(0);
   public final T16000MJoystick rotationJoystick = new T16000MJoystick(1);
@@ -78,4 +83,11 @@ public class RobotContainer {
 
   /** Always binded, no matter the active OpMode */
   private void defaultBinds() {}
+
+  public void saveLimelightRewind() {
+    if (!Utils.isSimulation()) {
+      vision.saveLimelightRewind(false);
+      LimelightHelpers.Flush();
+    }
+  }
 }

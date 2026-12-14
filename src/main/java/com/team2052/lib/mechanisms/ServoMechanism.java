@@ -32,9 +32,10 @@ import org.wpilib.units.measure.AngularVelocity;
 public abstract class ServoMechanism extends PeriodicMechanism {
   protected final TalonFX leader;
   protected final TalonFX[] followers;
-  protected TalonFXConfiguration leaderConfig;
-  protected TalonFXConfiguration[] followerConfigs;
-  protected ServoMechanismConfig constants;
+  protected final TalonFXConfiguration leaderConfig;
+  protected final TalonFXConfiguration[] followerConfigs;
+  protected final ServoMechanismConfig servoConfig;
+
   protected ControlMode mode = ControlMode.OPEN_LOOP;
   protected double demand; // demand is either: open loop percent OR closed loop degrees
 
@@ -42,77 +43,77 @@ public abstract class ServoMechanism extends PeriodicMechanism {
   private final StatusSignal<AngularVelocity> velocitySignal;
   private final BaseStatusSignal[] motorSignals;
 
-  public ServoMechanism(ServoMechanismConfig constants) {
-    super(constants.name);
-    this.constants = constants;
+  public ServoMechanism(ServoMechanismConfig servoConfig) {
+    super(servoConfig.name);
+    this.servoConfig = servoConfig;
 
-    leader = new TalonFX(constants.leaderTalonFXConfig.id, constants.leaderTalonFXConfig.bus);
-    followers = new TalonFX[constants.followerTalonFXConfig.length];
+    leader = new TalonFX(servoConfig.leaderTalonFXConfig.id, servoConfig.leaderTalonFXConfig.bus);
+    followers = new TalonFX[servoConfig.followerTalonFXConfig.length];
 
     leaderConfig = new TalonFXConfiguration();
-    followerConfigs = new TalonFXConfiguration[constants.followerTalonFXConfig.length];
+    followerConfigs = new TalonFXConfiguration[servoConfig.followerTalonFXConfig.length];
 
-    leaderConfig.Feedback.FeedbackSensorSource = constants.sensorMode;
-    leaderConfig.Feedback.SensorToMechanismRatio = constants.sensorToMechanismRatio;
-    leaderConfig.Feedback.RotorToSensorRatio = constants.rotorToSensorRatio;
+    leaderConfig.Feedback.FeedbackSensorSource = servoConfig.sensorMode;
+    leaderConfig.Feedback.SensorToMechanismRatio = servoConfig.sensorToMechanismRatio;
+    leaderConfig.Feedback.RotorToSensorRatio = servoConfig.rotorToSensorRatio;
 
     leaderConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold =
-        constants.softwareMax.in(Rotations);
-    leaderConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = constants.forwardSoftLimitEnable;
+        servoConfig.softwareMax.in(Rotations);
+    leaderConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = servoConfig.forwardSoftLimitEnable;
     leaderConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold =
-        constants.softwareMin.in(Rotations);
-    leaderConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = constants.reverseSoftLimitEnable;
+        servoConfig.softwareMin.in(Rotations);
+    leaderConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = servoConfig.reverseSoftLimitEnable;
 
-    leaderConfig.Slot0.kP = constants.slot0kP;
-    leaderConfig.Slot0.kI = constants.slot0kI;
-    leaderConfig.Slot0.kD = constants.slot0kD;
-    leaderConfig.Slot0.kV = constants.slot0kV;
-    leaderConfig.Slot0.kA = constants.slot0kA;
-    leaderConfig.Slot0.kS = constants.slot0kS;
+    leaderConfig.Slot0.kP = servoConfig.slot0kP;
+    leaderConfig.Slot0.kI = servoConfig.slot0kI;
+    leaderConfig.Slot0.kD = servoConfig.slot0kD;
+    leaderConfig.Slot0.kV = servoConfig.slot0kV;
+    leaderConfig.Slot0.kA = servoConfig.slot0kA;
+    leaderConfig.Slot0.kS = servoConfig.slot0kS;
 
-    leaderConfig.Slot1.kP = constants.slot1kP;
-    leaderConfig.Slot1.kI = constants.slot1kI;
-    leaderConfig.Slot1.kD = constants.slot1kD;
+    leaderConfig.Slot1.kP = servoConfig.slot1kP;
+    leaderConfig.Slot1.kI = servoConfig.slot1kI;
+    leaderConfig.Slot1.kD = servoConfig.slot1kD;
 
-    leaderConfig.MotionMagic.MotionMagicCruiseVelocity = constants.cruiseVelocity;
-    leaderConfig.MotionMagic.MotionMagicAcceleration = constants.acceleration;
-    leaderConfig.MotionMagic.MotionMagicJerk = constants.jerk;
+    leaderConfig.MotionMagic.MotionMagicCruiseVelocity = servoConfig.cruiseVelocity;
+    leaderConfig.MotionMagic.MotionMagicAcceleration = servoConfig.acceleration;
+    leaderConfig.MotionMagic.MotionMagicJerk = servoConfig.jerk;
 
-    leaderConfig.OpenLoopRamps.DutyCycleOpenLoopRampPeriod = constants.rampRate;
-    leaderConfig.OpenLoopRamps.VoltageOpenLoopRampPeriod = constants.rampRate;
-    leaderConfig.OpenLoopRamps.TorqueOpenLoopRampPeriod = constants.rampRate;
+    leaderConfig.OpenLoopRamps.DutyCycleOpenLoopRampPeriod = servoConfig.rampRate;
+    leaderConfig.OpenLoopRamps.VoltageOpenLoopRampPeriod = servoConfig.rampRate;
+    leaderConfig.OpenLoopRamps.TorqueOpenLoopRampPeriod = servoConfig.rampRate;
 
-    leaderConfig.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = constants.rampRate;
-    leaderConfig.ClosedLoopRamps.VoltageClosedLoopRampPeriod = constants.rampRate;
-    leaderConfig.ClosedLoopRamps.TorqueClosedLoopRampPeriod = constants.rampRate;
+    leaderConfig.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = servoConfig.rampRate;
+    leaderConfig.ClosedLoopRamps.VoltageClosedLoopRampPeriod = servoConfig.rampRate;
+    leaderConfig.ClosedLoopRamps.TorqueClosedLoopRampPeriod = servoConfig.rampRate;
 
-    leaderConfig.CurrentLimits.SupplyCurrentLimit = constants.supplyCurrentLimit.in(Amps);
-    leaderConfig.CurrentLimits.SupplyCurrentLimitEnable = constants.enableSupplyCurrentLimit;
-    leaderConfig.CurrentLimits.StatorCurrentLimit = constants.statorCurrentLimit.in(Amps);
-    leaderConfig.CurrentLimits.StatorCurrentLimitEnable = constants.enableStatorCurrentLimit;
+    leaderConfig.CurrentLimits.SupplyCurrentLimit = servoConfig.supplyCurrentLimit.in(Amps);
+    leaderConfig.CurrentLimits.SupplyCurrentLimitEnable = servoConfig.enableSupplyCurrentLimit;
+    leaderConfig.CurrentLimits.StatorCurrentLimit = servoConfig.statorCurrentLimit.in(Amps);
+    leaderConfig.CurrentLimits.StatorCurrentLimitEnable = servoConfig.enableStatorCurrentLimit;
 
-    leaderConfig.Voltage.PeakForwardVoltage = constants.maxOutput.in(Volts);
-    leaderConfig.Voltage.PeakReverseVoltage = -constants.maxOutput.in(Volts);
+    leaderConfig.Voltage.PeakForwardVoltage = servoConfig.maxOutput.in(Volts);
+    leaderConfig.Voltage.PeakReverseVoltage = -servoConfig.maxOutput.in(Volts);
 
-    leaderConfig.MotorOutput.PeakForwardDutyCycle = constants.maxOutput.in(Volts) / 12.0;
-    leaderConfig.MotorOutput.PeakReverseDutyCycle = -constants.maxOutput.in(Volts) / 12.0;
+    leaderConfig.MotorOutput.PeakForwardDutyCycle = servoConfig.maxOutput.in(Volts) / 12.0;
+    leaderConfig.MotorOutput.PeakReverseDutyCycle = -servoConfig.maxOutput.in(Volts) / 12.0;
     leaderConfig.MotorOutput.Inverted =
-        (constants.counterClockwisePositive
+        (servoConfig.counterClockwisePositive
             ? InvertedValue.CounterClockwise_Positive
             : InvertedValue.Clockwise_Positive);
-    leaderConfig.MotorOutput.NeutralMode = constants.neutralMode; // Brake or Coast
+    leaderConfig.MotorOutput.NeutralMode = servoConfig.neutralMode; // Brake or Coast
 
     // Configure followers
     for (int i = 0; i < followers.length; ++i) {
-      int lID = constants.leaderTalonFXConfig.id; // Leader ID
-      int fID = constants.followerTalonFXConfig[i].id; // Follower ID
-      CANBus fBus = constants.followerTalonFXConfig[i].bus; // Follower CAN bus
+      int lID = servoConfig.leaderTalonFXConfig.id; // Leader ID
+      int fID = servoConfig.followerTalonFXConfig[i].id; // Follower ID
+      CANBus fBus = servoConfig.followerTalonFXConfig[i].bus; // Follower CAN bus
       MotorAlignmentValue fAligned =
-          constants
+          servoConfig
               .followerTalonFXConfig[i]
               .alignmentValue; // If the motors rotate in the same direction or not
 
-      if (!fBus.equals(constants.leaderTalonFXConfig.bus)) {
+      if (!fBus.equals(servoConfig.leaderTalonFXConfig.bus)) {
         throw new RuntimeException("Leader and Follower TalonFXs must be on the same CAN bus.");
       }
 
@@ -123,14 +124,14 @@ public abstract class ServoMechanism extends PeriodicMechanism {
         followers[i] = followerMotor;
         TalonFXConfiguration followerConfig = new TalonFXConfiguration();
         followerMotor.getConfigurator().refresh(followerConfig);
-        followerConfig.MotorOutput.NeutralMode = constants.neutralMode;
+        followerConfig.MotorOutput.NeutralMode = servoConfig.neutralMode;
         followerMotor.getConfigurator().apply(followerConfig);
         followerConfigs[i] = followerConfig;
         followerMotor.optimizeBusUtilization();
       }
     }
 
-    leader.getConfigurator().apply(leaderConfig, constants.timeout.in(Seconds));
+    leader.getConfigurator().apply(leaderConfig, servoConfig.timeout.in(Seconds));
     demand = 0.0;
 
     leader.optimizeBusUtilization();
@@ -261,11 +262,13 @@ public abstract class ServoMechanism extends PeriodicMechanism {
     if (mode == ControlMode.MOTION_MAGIC) {
       leader.setControl(
           new MotionMagicExpoVoltage(demand / 360)
-              .withSlot(constants.motionMagicSlot)
+              .withSlot(servoConfig.motionMagicSlot)
               .withEnableFOC(false));
     } else if (mode == ControlMode.POSITION_PID) {
       leader.setControl(
-          new PositionDutyCycle(demand / 360).withSlot(constants.positionSlot).withEnableFOC(true));
+          new PositionDutyCycle(demand / 360)
+              .withSlot(servoConfig.positionSlot)
+              .withEnableFOC(true));
     } else {
       leader.setControl(new DutyCycleOut(demand).withEnableFOC(true));
     }

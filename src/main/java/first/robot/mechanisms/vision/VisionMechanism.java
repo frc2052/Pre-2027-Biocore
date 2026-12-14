@@ -13,6 +13,7 @@ import static org.wpilib.units.Units.Seconds;
 import com.team2052.lib.estimators.PositionEstimator.PoseMeasurement;
 import com.team2052.lib.vision.StandardDeviationCalculator;
 import com.team2052.lib.vision.limelight.LimelightCamera;
+import com.team2052.lib.vision.limelight.LimelightHelpers;
 import com.team2052.lib.vision.limelight.LimelightHelpers.PoseEstimate;
 import com.team2052.lib.vision.questnav.QuestNavMechanism;
 import first.robot.RobotState;
@@ -35,6 +36,8 @@ public class VisionMechanism extends QuestNavMechanism {
 
   private final LimelightCamera leftLimelight;
   private final LimelightCamera rightLimelight;
+
+  private boolean hasFlushedThisPeriod = false;
 
   @Getter private boolean isLeftObjDetect = false;
   @Getter private boolean isRightObjDetect = false;
@@ -59,6 +62,7 @@ public class VisionMechanism extends QuestNavMechanism {
 
   @Override
   public void inputPeriodic() {
+    hasFlushedThisPeriod = false;
     super.inputPeriodic();
 
     if (isLeftObjDetect) {
@@ -72,6 +76,7 @@ public class VisionMechanism extends QuestNavMechanism {
     } else {
       lastRightMeasurement = readAprilTagLimelight(rightLimelight);
     }
+    flush();
   }
 
   @Override
@@ -211,5 +216,34 @@ public class VisionMechanism extends QuestNavMechanism {
     }
 
     return validMeasurements.toArray(new PoseMeasurement[0]);
+  }
+
+  public void flush() {
+    if (!hasFlushedThisPeriod) {
+      LimelightHelpers.Flush();
+      hasFlushedThisPeriod = true;
+    }
+  }
+
+  public void saveLeftLimelightRewind(boolean flush) {
+    LimelightHelpers.triggerRewindCapture(leftLimelight.getCameraName(), 165.0);
+    if (flush) {
+      flush();
+    }
+  }
+
+  public void saveRightLimelightRewind(boolean flush) {
+    LimelightHelpers.triggerRewindCapture(rightLimelight.getCameraName(), 165.0);
+    if (flush) {
+      flush();
+    }
+  }
+
+  public void saveLimelightRewind(boolean flush) {
+    saveLeftLimelightRewind(false);
+    saveRightLimelightRewind(false);
+    if (flush) {
+      flush();
+    }
   }
 }

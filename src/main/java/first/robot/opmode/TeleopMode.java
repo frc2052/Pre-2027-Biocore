@@ -39,6 +39,7 @@ public class TeleopMode extends PeriodicOpMode {
   @Override
   public void end() {
     /* Called when the robot is disabled (after previously being enabled). */
+    robot.robotContainer.saveLimelightRewind();
   }
 
   @Override

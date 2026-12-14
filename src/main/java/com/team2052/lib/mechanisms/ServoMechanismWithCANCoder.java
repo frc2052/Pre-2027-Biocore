@@ -17,16 +17,19 @@ import org.wpilib.units.measure.AngularVelocity;
 public abstract class ServoMechanismWithCANCoder extends ServoMechanism {
   private final CANcoder encoder;
 
+  protected final CANCoderConfig encoderConfig;
+
   private final StatusSignal<Angle> positionSignal;
   private final StatusSignal<AngularVelocity> velocitySignal;
   private final BaseStatusSignal[] encoderSignals;
 
-  public ServoMechanismWithCANCoder(
-      ServoMechanismConfig constants, CANCoderConfig encoderConstants) {
+  public ServoMechanismWithCANCoder(ServoMechanismConfig constants, CANCoderConfig encoderConfig) {
     super(constants);
 
-    encoder = new CANcoder(encoderConstants.id.getFirst(), encoderConstants.id.getSecond());
-    encoder.getConfigurator().apply(encoderConstants.config);
+    this.encoderConfig = encoderConfig;
+
+    encoder = new CANcoder(encoderConfig.id.getFirst(), encoderConfig.id.getSecond());
+    encoder.getConfigurator().apply(encoderConfig.config);
     positionSignal = encoder.getAbsolutePosition();
     velocitySignal = encoder.getVelocity();
 
@@ -35,7 +38,7 @@ public abstract class ServoMechanismWithCANCoder extends ServoMechanism {
     encoder.optimizeBusUtilization();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        encoderConstants.statusSignalUpdateFrequency, encoderSignals);
+        encoderConfig.statusSignalUpdateFrequency, encoderSignals);
 
     leaderConfig.Feedback.FeedbackRemoteSensorID = encoder.getDeviceID();
     leaderConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RemoteCANcoder;
