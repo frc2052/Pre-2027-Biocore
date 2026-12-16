@@ -1,3 +1,10 @@
+// Copyright (c) 2026 FRC Team 2052 - KnightKrawler
+// https://github.com/frc2052/Pre-2027-Biocore
+//
+// Use of this source code is governed by an MIT-style
+// license that can be found in the LICENSE file at
+// the root directory of this project.
+
 package com.team2052.lib.mechanisms;
 
 import static org.wpilib.units.Units.*;
@@ -26,11 +33,20 @@ public abstract class ServoMechanismWithHoming extends ServoMechanism {
     this.homingConfig = homingConfig;
   }
 
+  /**
+   * Triggers the homing sequence. NOTE: Once started, the sequence cannot be canceled, and nothing
+   * else can control the motor until the sequence is complete.
+   */
   public void home() {
     isHoming = true;
     initializeHoming = true;
   }
 
+  /**
+   * Creates an instant command that runs the {@link ServoMechanismWithHoming#home()} method.
+   *
+   * @return The homing command.
+   */
   public Command homeCommand() {
     return CommandBuilder.instant(() -> home(), this).named("Home " + name + " Command");
   }
@@ -65,7 +81,7 @@ public abstract class ServoMechanismWithHoming extends ServoMechanism {
               MathHelpers.epsilonEquals(
                   leader.getVelocity().getValue().in(RotationsPerSecond),
                   0.0,
-                  homingConfig.velocityHomingThreshold.in(RotationsPerSecond)))
+                  homingConfig.velocityHomingError.in(RotationsPerSecond)))
           && currentHomingDelay.update(
               Timer.getMonotonicTimestamp(),
               leader.getTorqueCurrent().getValue().abs(Amps)
