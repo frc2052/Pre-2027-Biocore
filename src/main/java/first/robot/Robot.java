@@ -80,7 +80,7 @@ public class Robot extends LoggedOpModeRobot {
 
   /** Function called once when the robot becomes disabled. */
   @Override
-  public void disabledInit() {}
+  public void disabledStart() {}
 
   /** Function called periodically while the robot is disabled. */
   @Override
@@ -88,7 +88,7 @@ public class Robot extends LoggedOpModeRobot {
 
   /** Function called once when the robot exits disabled state. */
   @Override
-  public void disabledExit() {}
+  public void disabledEnd() {}
 
   @Override
   public void robotPeriodic() {
